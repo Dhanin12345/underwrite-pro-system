@@ -478,10 +478,11 @@
           </div>
           <article class="panel upload-panel">
             <form id="documentForm">
-              <label>Application
+              <input type="hidden" id="editDocId" value="">
+              <label><span class="field-label">Application</span>
                 <select id="documentApplication" required></select>
               </label>
-              <label>Document category
+              <label><span class="field-label">Document category</span>
                 <select id="documentCategory">
                   <option>Identity Proof</option>
                   <option>Medical Report</option>
@@ -490,12 +491,18 @@
                   <option>Other Supporting Doc</option>
                 </select>
               </label>
-              <label class="file-drop">
-                ＋ <b>Choose supporting document</b>
-                <small id="selectedFileName">PDF, JPG, PNG or DOC · metadata only</small>
-                <input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
-              </label>
-              <button type="submit" class="btn btn-primary">Register document</button>
+              <div class="file-drop" id="fileDropZone">
+                <img id="filePreviewThumb" class="file-thumb-preview" alt="Selected document preview" hidden>
+                <div class="file-drop-copy">
+                  <b>Choose supporting document</b>
+                  <small id="selectedFileName">PDF, JPG, PNG or DOC · image preview supported</small>
+                </div>
+                <input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" aria-label="Choose supporting document">
+              </div>
+              <div class="upload-actions">
+                <button type="button" class="btn btn-outline" id="cancelDocEditBtn" hidden>Cancel</button>
+                <button type="submit" class="btn btn-primary" id="docSubmitBtn">Register document</button>
+              </div>
             </form>
           </article>
           <article class="panel">
@@ -711,6 +718,21 @@
       <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
       <button type="submit" value="confirm" class="btn btn-primary">Restore defaults</button>
     </form>
+  </dialog>
+
+  <!-- Native Modal: Document Preview -->
+  <dialog id="documentPreviewModal" class="ui-dialog ui-dialog-lg" closedby="any" aria-labelledby="docPreviewTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="docPreviewCategory">DOCUMENT PREVIEW</div>
+        <h2 id="docPreviewTitle">Supporting Document</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="documentPreviewModal" aria-label="Close document preview">×</button>
+    </div>
+    <div id="docPreviewBody" class="doc-preview-body"></div>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-outline" data-close-dialog="documentPreviewModal">Close</button>
+    </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

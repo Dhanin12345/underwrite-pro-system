@@ -676,16 +676,34 @@ function renderRows() {
 
   $("#documentRows").innerHTML = state.documents.length
     ? state.documents
-        .map(
-          (d) => `<tr>
-            <td><strong>${esc(d.name)}</strong></td>
+        .map((d) => {
+          const ext = esc((d.name.split(".").pop() || "DOC").toUpperCase().slice(0, 4));
+          const visual = d.preview
+            ? `<img class="doc-thumb" src="${esc(d.preview)}" alt="">`
+            : `<span class="doc-badge">${ext}</span>`;
+          return `<tr>
+            <td>
+              <div class="doc-cell">
+                ${visual}
+                <div>
+                  <strong>${esc(d.name)}</strong>
+                  ${d.sizeLabel ? `<span class="sub-id">${esc(d.sizeLabel)}</span>` : ""}
+                </div>
+              </div>
+            </td>
             <td>${esc(d.category || "General")}</td>
             <td>${esc(d.app)}</td>
             <td>${esc(d.type)}</td>
             <td>${esc(d.date)}</td>
-            <td><button type="button" class="action-link danger" data-delete-doc="${d.id}">Remove</button></td>
-          </tr>`
-        )
+            <td>
+              <div class="action-group">
+                <button type="button" class="action-link" data-view-doc="${d.id}">View</button>
+                <button type="button" class="action-link" data-edit-doc="${d.id}">Update</button>
+                <button type="button" class="action-link danger" data-delete-doc="${d.id}">Remove</button>
+              </div>
+            </td>
+          </tr>`;
+        })
         .join("")
     : '<tr><td colspan="6">No documents registered yet.</td></tr>';
 
@@ -1041,9 +1059,57 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  const viewDocBtn = e.target.closest("[data-view-doc]");
+  if (viewDocBtn) {
+    const doc = state.documents.find((d) => d.id === Number(viewDocBtn.dataset.viewDoc));
+    if (doc) {
+      $("#docPreviewCategory").textContent = doc.category || "SUPPORTING DOCUMENT";
+      $("#docPreviewTitle").textContent = doc.name;
+      $("#docPreviewBody").innerHTML = `
+        ${
+          doc.preview
+            ? `<img class="doc-preview-img" src="${esc(doc.preview)}" alt="${esc(doc.name)}">`
+            : '<p class="muted">No inline image preview available for this file type (non-image document metadata stored in browser Local Storage).</p>'
+        }
+        <div class="policy-certificate">
+          <div class="policy-certificate-row"><span>Application</span><strong>${esc(doc.app)}</strong></div>
+          <div class="policy-certificate-row"><span>Category</span><strong>${esc(doc.category || "General")}</strong></div>
+          <div class="policy-certificate-row"><span>File Type</span><strong>${esc(doc.type)}</strong></div>
+          <div class="policy-certificate-row"><span>Size</span><strong>${esc(doc.sizeLabel || "—")}</strong></div>
+          <div class="policy-certificate-row"><span>Registered On</span><strong>${esc(doc.date)}</strong></div>
+        </div>
+      `;
+      $("#documentPreviewModal").showModal();
+    }
+    return;
+  }
+
+  const editDocBtn = e.target.closest("[data-edit-doc]");
+  if (editDocBtn) {
+    const doc = state.documents.find((d) => d.id === Number(editDocBtn.dataset.editDoc));
+    if (doc) {
+      $("#editDocId").value = doc.id;
+      if (doc.appId) $("#documentApplication").value = String(doc.appId);
+      if (doc.category) $("#documentCategory").value = doc.category;
+      $("#selectedFileName").textContent = `Current: ${doc.name} (choose a new file to replace, or keep existing)`;
+      if (doc.preview) {
+        $("#filePreviewThumb").src = doc.preview;
+        $("#filePreviewThumb").hidden = false;
+      } else {
+        $("#filePreviewThumb").hidden = true;
+      }
+      $("#docSubmitBtn").textContent = "Update document";
+      $("#cancelDocEditBtn").hidden = false;
+      $("#documentApplication").focus();
+    }
+    return;
+  }
+
   const delDocBtn = e.target.closest("[data-delete-doc]");
   if (delDocBtn) {
-    state.documents = state.documents.filter((d) => d.id !== Number(delDocBtn.dataset.deleteDoc));
+    const delId = Number(delDocBtn.dataset.deleteDoc);
+    state.documents = state.documents.filter((d) => d.id !== delId);
+    if (Number($("#editDocId").value) === delId) resetDocumentFormState();
     saveState();
     renderRows();
     showToast("Document removed from register.");
@@ -1215,20 +1281,148 @@ $("#guidelineForm").addEventListener("submit", (e) => {
 });
 
 /* Document Management */
+function formatBytes(bytes) {
+  if (!bytes) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function readImagePreview(file) {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith("image/")) {
+      resolve("");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (dataUrl.length <= 220000) {
+        resolve(dataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 900;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.onerror = () => resolve("");
+      img.src = dataUrl;
+    };
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(file);
+  });
+}
+
+let pendingDocPreview = "";
+
+async function handleSelectedDocFile(file) {
+  if (!file) {
+    pendingDocPreview = "";
+    $("#selectedFileName").textContent = "PDF, JPG, PNG or DOC · image preview supported";
+    $("#filePreviewThumb").hidden = true;
+    $("#filePreviewThumb").removeAttribute("src");
+    return;
+  }
+  $("#selectedFileName").textContent = `${file.name} (${formatBytes(file.size)})`;
+  pendingDocPreview = await readImagePreview(file);
+  if (pendingDocPreview) {
+    $("#filePreviewThumb").src = pendingDocPreview;
+    $("#filePreviewThumb").hidden = false;
+  } else {
+    $("#filePreviewThumb").hidden = true;
+    $("#filePreviewThumb").removeAttribute("src");
+  }
+}
+
+function resetDocumentFormState() {
+  $("#documentForm").reset();
+  $("#editDocId").value = "";
+  pendingDocPreview = "";
+  $("#selectedFileName").textContent = "PDF, JPG, PNG or DOC · image preview supported";
+  $("#filePreviewThumb").hidden = true;
+  $("#filePreviewThumb").removeAttribute("src");
+  $("#docSubmitBtn").textContent = "Register document";
+  $("#cancelDocEditBtn").hidden = true;
+}
+
 $("#documentFile").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  $("#selectedFileName").textContent = file ? file.name : "PDF, JPG, PNG or DOC · metadata only";
+  handleSelectedDocFile(e.target.files[0]);
 });
 
-$("#documentForm").addEventListener("submit", (e) => {
+const fileDropZone = $("#fileDropZone");
+["dragenter", "dragover"].forEach((evtName) => {
+  fileDropZone.addEventListener(evtName, (e) => {
+    e.preventDefault();
+    fileDropZone.classList.add("dragover");
+  });
+});
+["dragleave", "drop"].forEach((evtName) => {
+  fileDropZone.addEventListener(evtName, (e) => {
+    e.preventDefault();
+    fileDropZone.classList.remove("dragover");
+  });
+});
+fileDropZone.addEventListener("drop", (e) => {
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  $("#documentFile").files = dt.files;
+  handleSelectedDocFile(file);
+});
+
+$("#cancelDocEditBtn").addEventListener("click", resetDocumentFormState);
+
+$("#documentForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const editDocId = Number($("#editDocId").value);
   const file = $("#documentFile").files[0];
   const appSelect = $("#documentApplication");
   const appId = Number(appSelect.value);
-  if (!file || !appId) return;
+  if (!appId) return;
 
   const appText = appSelect.selectedOptions[0]?.text || `APP-${appId}`;
   const category = $("#documentCategory").value;
+  const app = state.applications.find((a) => a.id === appId);
+
+  if (editDocId) {
+    const existing = state.documents.find((d) => d.id === editDocId);
+    if (!existing) return;
+    existing.appId = appId;
+    existing.app = appText;
+    existing.category = category;
+    existing.date = todayISO();
+    if (file) {
+      const preview = pendingDocPreview || (await readImagePreview(file));
+      existing.name = file.name;
+      existing.type = file.type || file.name.split(".").pop().toUpperCase();
+      existing.sizeLabel = formatBytes(file.size);
+      existing.preview = preview;
+    }
+    if (app) {
+      addTimelineEvent(app, "Document updated", `${category}: ${existing.name}`);
+    }
+    resetDocumentFormState();
+    saveState();
+    renderRows();
+    showToast("Document record updated.");
+    return;
+  }
+
+  if (!file) {
+    showToast("Please choose a file before registering.");
+    $("#documentFile").focus();
+    return;
+  }
+
+  const preview = pendingDocPreview || (await readImagePreview(file));
   state.documents.push({
     id: Date.now(),
     appId,
@@ -1236,19 +1430,19 @@ $("#documentForm").addEventListener("submit", (e) => {
     category,
     app: appText,
     type: file.type || file.name.split(".").pop().toUpperCase(),
+    sizeLabel: formatBytes(file.size),
+    preview,
     date: todayISO()
   });
 
-  const app = state.applications.find((a) => a.id === appId);
   if (app) {
-    addTimelineEvent(app, "Document registered", `${category}: ${file.name} (metadata only)`);
+    addTimelineEvent(app, "Document registered", `${category}: ${file.name}`);
   }
 
-  e.target.reset();
-  $("#selectedFileName").textContent = "PDF, JPG, PNG or DOC · metadata only";
+  resetDocumentFormState();
   saveState();
   renderRows();
-  showToast("Document metadata registered.");
+  showToast("Document registered successfully.");
 });
 
 /* Reports: CSV Export & Print */
