@@ -570,10 +570,10 @@
     </div>
     <form id="applicationForm" class="form-grid">
       <input type="hidden" id="editAppId" value="">
-      <label>Applicant name <span aria-hidden="true">*</span>
+      <label><span class="field-label">Applicant name <span class="req" aria-hidden="true">*</span></span>
         <input id="applicantName" required placeholder="e.g. Priya Sharma" autofocus>
       </label>
-      <label>Policy type
+      <label><span class="field-label">Policy type</span>
         <select id="policyType">
           <option>Life Insurance</option>
           <option>Health Insurance</option>
@@ -582,10 +582,10 @@
           <option>Travel Insurance</option>
         </select>
       </label>
-      <label>Coverage amount (₹) <span aria-hidden="true">*</span>
-        <input id="coverageAmount" type="number" min="1000" step="1000" required placeholder="500000">
+      <label><span class="field-label">Coverage amount (₹) <span class="req" aria-hidden="true">*</span></span>
+        <input id="coverageAmount" type="number" min="1000" step="1" value="500000" required placeholder="e.g. 500000">
       </label>
-      <label>Risk score (0–100) <span aria-hidden="true">*</span>
+      <label><span class="field-label">Risk score (0–100) <span class="req" aria-hidden="true">*</span></span>
         <input id="newRiskScore" type="number" min="0" max="100" value="35" required>
       </label>
       <label id="statusFieldWrap" class="full-span" hidden>Application status
@@ -664,13 +664,13 @@
       <button type="button" class="close-modal" data-close-dialog="guidelineModal" aria-label="Close modal">×</button>
     </div>
     <form id="guidelineForm" class="form-grid">
-      <label>Guideline title <span aria-hidden="true">*</span>
+      <label><span class="field-label">Guideline title <span class="req" aria-hidden="true">*</span></span>
         <input id="guidelineTitle" required placeholder="e.g. High-sum-assured financial proof" autofocus>
       </label>
-      <label>Category tag
+      <label><span class="field-label">Category tag</span>
         <input id="guidelineCategory" required value="CUSTOM RULE" placeholder="e.g. FINANCIAL">
       </label>
-      <label class="full-span">Rule description <span aria-hidden="true">*</span>
+      <label class="full-span"><span class="field-label">Rule description <span class="req" aria-hidden="true">*</span></span>
         <textarea id="guidelineRule" rows="3" required placeholder="Describe the evaluation rule or escalation criteria..."></textarea>
       </label>
       <div class="form-actions">

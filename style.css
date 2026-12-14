@@ -964,6 +964,16 @@ textarea:user-invalid {
   font-weight: 600;
 }
 
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.req {
+  color: var(--red);
+}
+
 .form-grid input,
 .form-grid select,
 .form-grid textarea {

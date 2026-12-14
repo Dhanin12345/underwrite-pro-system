@@ -833,6 +833,7 @@ function openApplicationModal(app = null) {
     $("#appModalEyebrow").textContent = "NEW SUBMISSION";
     $("#appModalTitle").textContent = "Create application";
     $("#appModalSubmit").textContent = "Save application";
+    $("#coverageAmount").value = 500000;
     $("#newRiskScore").value = 35;
     $("#statusFieldWrap").hidden = true;
   }
