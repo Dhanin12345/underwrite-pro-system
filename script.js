@@ -288,48 +288,34 @@ function addTimelineEvent(app, title, detail) {
   });
 }
 
-/* Color-Scheme (Dark Mode) Management */
+/* Color-Scheme (Light default + Dark Mode toggle) Management */
 const schemeMeta = $('meta[name="color-scheme"]');
-const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 function getRenderedScheme() {
-  const explicit = schemeMeta?.content;
-  if (explicit === "dark" || explicit === "light") return explicit;
-  return darkMediaQuery.matches ? "dark" : "light";
+  return schemeMeta?.content === "dark" ? "dark" : "light";
 }
 
 function applyScheme(value) {
-  if (!schemeMeta) return;
-  schemeMeta.content = value === "dark" || value === "light" ? value : "light dark";
+  const next = value === "dark" ? "dark" : "light";
+  if (schemeMeta) schemeMeta.content = next;
+  document.documentElement.classList.toggle("dark", next === "dark");
   renderCharts();
 }
 
 function toggleColorScheme() {
   const target = getRenderedScheme() === "dark" ? "light" : "dark";
-  const systemScheme = darkMediaQuery.matches ? "dark" : "light";
   try {
-    if (target === systemScheme) {
-      localStorage.removeItem(STORAGE_KEYS.scheme);
-      applyScheme("light dark");
-    } else {
-      localStorage.setItem(STORAGE_KEYS.scheme, target);
-      applyScheme(target);
-    }
+    localStorage.setItem(STORAGE_KEYS.scheme, target);
   } catch {
-    applyScheme(target);
+    // Ignore storage privacy restrictions
   }
+  applyScheme(target);
   showToast(`Switched to ${target} theme.`);
 }
 
-darkMediaQuery.addEventListener("change", () => {
-  if (schemeMeta?.content === "light dark") {
-    renderCharts();
-  }
-});
-
 window.addEventListener("storage", (e) => {
   if (e.key === STORAGE_KEYS.scheme) {
-    applyScheme(e.newValue || "light dark");
+    applyScheme(e.newValue === "dark" ? "dark" : "light");
   }
 });
 

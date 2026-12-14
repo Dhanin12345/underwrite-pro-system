@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="UnderwritePro insurance underwriting and risk assessment system">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <script>
     try {
       const savedScheme = localStorage.getItem("uw-color-scheme");
-      if (savedScheme === "light" || savedScheme === "dark") {
+      if (savedScheme === "dark" || savedScheme === "light") {
         document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        document.documentElement.classList.toggle("dark", savedScheme === "dark");
       }
     } catch (_) {}
   </script>

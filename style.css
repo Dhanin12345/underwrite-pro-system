@@ -1,31 +1,31 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --cyan: #0891b2;
-  --cyan-dark: #087f9b;
+  --cyan-dark: #077a96;
   --cyan-soft: #cffafe;
   --sidebar: #102d3b;
-  --green: #15966a;
-  --yellow: #c28a16;
-  --orange: #dc762d;
-  --red: #d64d55;
+  --green: #11825a;
+  --yellow: #9f6d08;
+  --orange: #c65d18;
+  --red: #c93b44;
   --radius: 15px;
 
   --ink-light: #142f3d;
-  --ink-dark: #e5f0f3;
-  --muted-light: #718391;
-  --muted-dark: #9bb0ba;
-  --line-light: #e5edf1;
-  --line-dark: #294651;
+  --ink-dark: #edf5f8;
+  --muted-light: #526775;
+  --muted-dark: #adc2cd;
+  --line-light: #dce7ed;
+  --line-dark: #2d4d5e;
   --bg-light: #f3f8fa;
-  --bg-dark: #0d202a;
+  --bg-dark: #0b1922;
   --white-light: #ffffff;
-  --white-dark: #142f3b;
-  --surface-subtle-light: #f5fafb;
-  --surface-subtle-dark: #193945;
-  --th-bg-light: #f7fafb;
-  --th-bg-dark: #1b3a47;
+  --white-dark: #122633;
+  --surface-subtle-light: #f4fafc;
+  --surface-subtle-dark: #183242;
+  --th-bg-light: #f6fafb;
+  --th-bg-dark: #162e3d;
   --shadow-light: 0 12px 34px rgba(17, 55, 72, 0.065);
-  --shadow-dark: 0 12px 34px rgba(0, 0, 0, 0.22);
+  --shadow-dark: 0 12px 34px rgba(0, 0, 0, 0.28);
 
   --ink: var(--ink-light);
   --muted: var(--muted-light);
@@ -39,8 +39,11 @@
   accent-color: var(--cyan);
 }
 
+:root.dark,
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
+  --cyan: #22b8cf;
+  --cyan-dark: #0891b2;
   --ink: var(--ink-dark);
   --muted: var(--muted-dark);
   --line: var(--line-dark);
@@ -53,32 +56,6 @@
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --ink: var(--ink-dark);
-    --muted: var(--muted-dark);
-    --line: var(--line-dark);
-    --bg: var(--bg-dark);
-    --white: var(--white-dark);
-    --surface-subtle: var(--surface-subtle-dark);
-    --th-bg: var(--th-bg-dark);
-    --shadow: var(--shadow-dark);
-  }
-}
-
-@supports (color: light-dark(white, black)) {
-  :root {
-    --ink: light-dark(var(--ink-light), var(--ink-dark));
-    --muted: light-dark(var(--muted-light), var(--muted-dark));
-    --line: light-dark(var(--line-light), var(--line-dark));
-    --bg: light-dark(var(--bg-light), var(--bg-dark));
-    --white: light-dark(var(--white-light), var(--white-dark));
-    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
-    --th-bg: light-dark(var(--th-bg-light), var(--th-bg-dark));
-    --shadow: light-dark(var(--shadow-light), var(--shadow-dark));
-  }
 }
 
 * {
@@ -877,6 +854,101 @@ td strong {
 .risk-medium { background: #fff5df; color: #9c6a08; }
 .risk-high { background: #fff0e6; color: #b35d1c; }
 .risk-critical { background: #fff0f0; color: #b53d44; }
+
+/* Dark Mode Contrast Refinements for Badges, Inputs, Auth & Score Panel */
+:root.dark .btn-primary,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .btn-primary {
+  background: linear-gradient(135deg, #0891b2, #0ea5c6);
+  color: #ffffff;
+}
+
+:root.dark .stat-icon.cyan,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .stat-icon.cyan {
+  background: rgba(34, 184, 207, 0.16);
+  color: #5eead4;
+}
+
+:root.dark .stat-icon.yellow,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .stat-icon.yellow {
+  background: rgba(232, 180, 71, 0.16);
+  color: #fcd34d;
+}
+
+:root.dark .stat-icon.green,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .stat-icon.green {
+  background: rgba(33, 168, 121, 0.18);
+  color: #6ee7b7;
+}
+
+:root.dark .stat-icon.red,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .stat-icon.red {
+  background: rgba(217, 88, 97, 0.18);
+  color: #fda4af;
+}
+
+:root.dark .status-submitted,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .status-submitted {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+:root.dark .status-under-review,
+:root.dark .risk-medium,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .status-under-review,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .risk-medium {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+:root.dark .status-pending,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .status-pending {
+  background: rgba(167, 139, 250, 0.18);
+  color: #ddd6fe;
+}
+
+:root.dark .status-approved,
+:root.dark .risk-low,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .status-approved,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .risk-low {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+:root.dark .status-more-info-required,
+:root.dark .risk-high,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .status-more-info-required,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .risk-high {
+  background: rgba(251, 146, 60, 0.18);
+  color: #fdba74;
+}
+
+:root.dark .status-declined,
+:root.dark .risk-critical,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .status-declined,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .risk-critical {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+}
+
+:root.dark .auth-feedback,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .auth-feedback {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+:root.dark .score-circle,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .score-circle {
+  border-color: #1f4758;
+}
+
+:root.dark .auth-screen,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .auth-screen {
+  background:
+    radial-gradient(circle at top right, rgba(34, 184, 207, 0.12), transparent 44%),
+    radial-gradient(circle at bottom left, rgba(8, 145, 178, 0.1), transparent 42%),
+    var(--bg);
+}
 
 .action-group {
   display: inline-flex;
