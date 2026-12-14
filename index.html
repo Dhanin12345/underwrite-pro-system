@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UnderwritePro insurance underwriting and risk assessment system">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("uw-color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>UnderwritePro | Insurance Underwriting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <!-- Authentication Screen (Demo Frontend-Only Login / Register) -->
+  <section class="auth-screen" id="authView" aria-labelledby="authHeading">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        <div>
+          <div class="auth-brand-title">Underwrite<span class="brand-light">Pro</span></div>
+          <small>RISK &amp; POLICY DESK</small>
+        </div>
+      </div>
+
+      <div class="auth-intro">
+        <div class="eyebrow">UNDERWRITER PORTAL</div>
+        <h1 id="authHeading">Sign in to your workspace</h1>
+        <p class="muted">Frontend internship demonstration (Task ID: WD-INS-005). Credentials are stored locally in your browser session only.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">Sign In</button>
+        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerForm">Register</button>
+      </div>
+
+      <div class="auth-feedback" id="authError" role="alert" aria-live="polite" hidden></div>
+
+      <form id="loginForm" class="auth-form" aria-labelledby="tabLogin">
+        <div class="field">
+          <label for="loginEmail">Work email <span aria-hidden="true">*</span></label>
+          <input type="email" id="loginEmail" name="email" autocomplete="username" spellcheck="false" enterkeyhint="next" required placeholder="alex.davis@underwritepro.demo" value="alex.davis@underwritepro.demo">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password <span aria-hidden="true">*</span></label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" enterkeyhint="done" required minlength="6" placeholder="Enter your password" value="Demo@2026">
+            <button type="button" class="toggle-pw" data-toggle-pw="loginPassword" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        <button type="button" class="btn btn-outline btn-full" id="demoLoginBtn">Quick Sign In as Demo Admin</button>
+      </form>
+
+      <form id="registerForm" class="auth-form" aria-labelledby="tabRegister" hidden>
+        <div class="field">
+          <label for="regName">Full name <span aria-hidden="true">*</span></label>
+          <input type="text" id="regName" name="name" autocomplete="name" enterkeyhint="next" required placeholder="e.g. Priya Sharma">
+        </div>
+        <div class="field">
+          <label for="regRole">Role</label>
+          <select id="regRole" name="role">
+            <option value="Underwriting Admin">Underwriting Admin</option>
+            <option value="Senior Underwriter">Senior Underwriter</option>
+            <option value="Risk Analyst">Risk Analyst</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regEmail">Work email <span aria-hidden="true">*</span></label>
+          <input type="email" id="regEmail" name="email" autocomplete="username" spellcheck="false" enterkeyhint="next" required placeholder="name@company.com">
+        </div>
+        <div class="field">
+          <label for="regPassword">Create password <span aria-hidden="true">*</span></label>
+          <div class="password-wrap">
+            <input type="password" id="regPassword" name="password" autocomplete="new-password" enterkeyhint="done" required minlength="6" aria-describedby="regPwHint" placeholder="Minimum 6 characters">
+            <button type="button" class="toggle-pw" data-toggle-pw="regPassword" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+          <small id="regPwHint" class="field-hint">Use at least 6 characters. Demo accounts stay in browser Local Storage.</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        <button type="button" class="icon-btn-text" id="authThemeBtn">◐ Toggle theme</button>
+        <span>Demo only · No server authentication</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell" id="appShell" hidden>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        <span>Underwrite<span class="brand-light">Pro</span><small>RISK &amp; POLICY DESK</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="#dashboard"><span aria-hidden="true">▦</span>Dashboard</a>
+        <a class="nav-link" href="#applications"><span aria-hidden="true">▤</span>Applications</a>
+        <a class="nav-link" href="#risk"><span aria-hidden="true">◈</span>Risk assessment</a>
+        <a class="nav-link" href="#guidelines"><span aria-hidden="true">☷</span>Guidelines</a>
+        <a class="nav-link" href="#decisions"><span aria-hidden="true">✓</span>Decisions</a>
+        <a class="nav-link" href="#policies"><span aria-hidden="true">▣</span>Policy issuance</a>
+        <a class="nav-link" href="#documents"><span aria-hidden="true">▧</span>Documents</a>
+        <a class="nav-link" href="#reports"><span aria-hidden="true">▥</span>Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <b>Need a hand?</b>
+          <p>Review the underwriting workflow guide or restore sample records.</p>
+          <a href="#guidelines">Open guidelines →</a>
+        </div>
+        <div class="profile">
+          <div class="avatar" id="sidebarAvatar">AD</div>
+          <div class="profile-meta">
+            <b id="sidebarUserName">Alex Davis</b>
+            <small id="sidebarUserRole">Underwriting Admin</small>
+          </div>
+          <button type="button" id="logoutBtn" title="Sign out" aria-label="Sign out">↗</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="mobile-menu" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> <b id="pageCrumb">Dashboard</b></div>
+        <div class="top-actions">
+          <span class="today" id="today"></span>
+          <button type="button" class="btn btn-outline btn-xs" id="resetDemoBtn" title="Reset sample data">↺ Reset demo</button>
+          <button type="button" class="icon-btn" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+          <button type="button" class="icon-btn notification" id="notifBtn" title="Notifications" aria-label="Notifications">♧<i aria-hidden="true"></i></button>
+          <div class="top-avatar" id="topAvatar" aria-hidden="true">AD</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- 1. Dashboard -->
+        <section class="page active" id="dashboard">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">OVERVIEW</div>
+              <h1>Good morning, <span id="welcomeName">Alex</span> <span class="sparkle" aria-hidden="true">✦</span></h1>
+              <p>Here’s what’s happening across your underwriting desk today.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="newAppDashBtn">＋ New application</button>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total applications</span><span class="stat-icon cyan" aria-hidden="true">▤</span></div>
+              <strong id="statTotal">0</strong>
+              <small><em>↗ Active</em> portfolio records</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Pending review</span><span class="stat-icon yellow" aria-hidden="true">◷</span></div>
+              <strong id="statPending">0</strong>
+              <small>Requires your attention</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Approved policies</span><span class="stat-icon green" aria-hidden="true">✓</span></div>
+              <strong id="statApproved">0</strong>
+              <small><em>↗ Ready</em> for issuance</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>High / critical risk</span><span class="stat-icon red" aria-hidden="true">⚑</span></div>
+              <strong id="statHigh">0</strong>
+              <small>Needs careful assessment</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Application activity</h3>
+                  <p>Applications received over the last 6 months</p>
+                </div>
+                <span class="pill">Last 6 months</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="activityChart"></canvas>
+                <p class="chart-fallback" id="activityFallback" hidden>Chart preview requires Chart.js (check internet connection).</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Risk distribution</h3>
+                  <p>Current portfolio breakdown</p>
+                </div>
+                <a class="text-link" href="#risk">Score calculator →</a>
+              </div>
+              <div class="chart-wrap doughnut-wrap">
+                <canvas id="riskChart"></canvas>
+                <p class="chart-fallback" id="riskFallback" hidden>Chart preview requires Chart.js.</p>
+              </div>
+              <div class="legend">
+                <span><i class="dot low" aria-hidden="true"></i>Low</span>
+                <span><i class="dot medium" aria-hidden="true"></i>Medium</span>
+                <span><i class="dot high" aria-hidden="true"></i>High</span>
+                <span><i class="dot critical" aria-hidden="true"></i>Critical</span>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Recent applications</h3>
+                <p>Latest submissions requiring attention</p>
+              </div>
+              <a class="text-link" href="#applications">View all applications →</a>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Recent applications">
+              <table>
+                <thead>
+                  <tr>
+                    <th>APPLICATION</th>
+                    <th>APPLICANT</th>
+                    <th>POLICY TYPE</th>
+                    <th>RISK SCORE</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 2. Application Management -->
+        <section class="page" id="applications">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">UNDERWRITING WORKSPACE</div>
+              <h1>Applications</h1>
+              <p>Create, edit, search, filter, inspect timelines and manage insurance applications.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="newAppListBtn">＋ New application</button>
+          </div>
+
+          <div class="panel">
+            <search>
+              <div class="toolbar">
+                <input id="searchInput" class="search" type="search" aria-label="Search applicant or application ID" placeholder="⌕  Search applicant or application ID">
+                <select id="statusFilter" aria-label="Filter by status">
+                  <option value="">All statuses</option>
+                  <option>Submitted</option>
+                  <option>Under Review</option>
+                  <option>Pending</option>
+                  <option>Approved</option>
+                  <option>Declined</option>
+                  <option>More Info Required</option>
+                </select>
+                <select id="riskFilter" aria-label="Filter by risk level">
+                  <option value="">All risk levels</option>
+                  <option>Low</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                  <option>Critical</option>
+                </select>
+              </div>
+            </search>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Insurance applications">
+              <table>
+                <thead>
+                  <tr>
+                    <th>APPLICATION</th>
+                    <th>APPLICANT</th>
+                    <th>POLICY TYPE</th>
+                    <th>COVERAGE</th>
+                    <th>RISK SCORE</th>
+                    <th>STATUS</th>
+                    <th>SUBMITTED</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="applicationRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Risk Assessment -->
+        <section class="page" id="risk">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">RISK INTELLIGENCE</div>
+              <h1>Risk assessment</h1>
+              <p>Evaluate applicant factors and calculate a transparent demo risk score.</p>
+            </div>
+          </div>
+
+          <div class="risk-layout">
+            <article class="panel">
+              <h3>Applicant risk calculator</h3>
+              <p class="muted">Select factors to estimate a score from 0–100. This is a demonstration model, not an insurance decision engine.</p>
+              <form id="riskForm" class="form-grid">
+                <label class="full-span">Link to application (optional)
+                  <select id="riskApplication">
+                    <option value="">Standalone calculation (not linked)</option>
+                  </select>
+                </label>
+                <label>Applicant age
+                  <select id="ageFactor">
+                    <option value="5">18–30 · Lower factor (+5)</option>
+                    <option value="12" selected>31–50 · Standard factor (+12)</option>
+                    <option value="20">51–65 · Elevated factor (+20)</option>
+                    <option value="30">Over 65 · Higher factor (+30)</option>
+                  </select>
+                </label>
+                <label>Health history
+                  <select id="healthFactor">
+                    <option value="0">No disclosed concerns (+0)</option>
+                    <option value="15" selected>Managed / minor condition (+15)</option>
+                    <option value="30">Significant history (+30)</option>
+                  </select>
+                </label>
+                <label>Occupation risk
+                  <select id="occupationFactor">
+                    <option value="0">Office / low exposure (+0)</option>
+                    <option value="10" selected>Moderate exposure (+10)</option>
+                    <option value="25">High exposure (+25)</option>
+                  </select>
+                </label>
+                <label>Coverage requested
+                  <select id="coverageFactor">
+                    <option value="5">Under ₹10 lakh (+5)</option>
+                    <option value="10" selected>₹10–50 lakh (+10)</option>
+                    <option value="20">Above ₹50 lakh (+20)</option>
+                  </select>
+                </label>
+                <label class="checkbox-inline full-span">
+                  <input type="checkbox" id="applyRiskToApp" checked>
+                  <span>Update linked application's risk score and log to its timeline</span>
+                </label>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Calculate risk score</button>
+                  <button class="btn btn-outline" type="reset">Reset</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="panel score-panel">
+              <div class="eyebrow">ASSESSMENT RESULT</div>
+              <div class="score-circle" id="scoreCircle"><strong id="riskScore">—</strong><small>/ 100</small></div>
+              <h2 id="riskLevel">Awaiting assessment</h2>
+              <p id="riskAdvice" class="muted">Complete the factors and calculate a risk estimate.</p>
+              <div class="score-scale">
+                <span>LOW 0–24</span>
+                <span>MEDIUM 25–49</span>
+                <span>HIGH 50–74</span>
+                <span>CRITICAL 75+</span>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Risk assessment history</h3>
+                <p>Recent calculated assessments</p>
+              </div>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Risk assessment history">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ASSESSMENT</th>
+                    <th>APPLICATION</th>
+                    <th>FACTORS</th>
+                    <th>SCORE</th>
+                    <th>RISK LEVEL</th>
+                    <th>DATE</th>
+                  </tr>
+                </thead>
+                <tbody id="riskRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 4. Underwriting Guidelines -->
+        <section class="page" id="guidelines">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">POLICY FRAMEWORK</div>
+              <h1>Underwriting guidelines</h1>
+              <p>Reference rules used by the demonstration underwriting workflow.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="addGuidelineBtn">＋ Add guideline</button>
+          </div>
+          <div class="guideline-grid" id="guidelineCards"></div>
+        </section>
+
+        <!-- 5. Decision Management -->
+        <section class="page" id="decisions">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">DECISION CENTER</div>
+              <h1>Decision management</h1>
+              <p>Record underwriting outcomes, rationale notes, and keep a clear decision trail.</p>
+            </div>
+          </div>
+          <article class="panel">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Decision management">
+              <table>
+                <thead>
+                  <tr>
+                    <th>APPLICATION</th>
+                    <th>APPLICANT</th>
+                    <th>RISK</th>
+                    <th>STATUS</th>
+                    <th>LAST DECISION</th>
+                    <th>DECISION ACTION</th>
+                    <th>DETAILS</th>
+                  </tr>
+                </thead>
+                <tbody id="decisionRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 6. Policy Issuance -->
+        <section class="page" id="policies">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">POLICY ADMINISTRATION</div>
+              <h1>Policy issuance</h1>
+              <p>Generate and preview demo policy records for approved applications.</p>
+            </div>
+          </div>
+          <article class="panel">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Issued policies">
+              <table>
+                <thead>
+                  <tr>
+                    <th>POLICY NUMBER</th>
+                    <th>APPLICATION</th>
+                    <th>APPLICANT</th>
+                    <th>POLICY TYPE</th>
+                    <th>COVERAGE</th>
+                    <th>ISSUED ON</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="policyRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 7. Document Management -->
+        <section class="page" id="documents">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">FILE CENTER</div>
+              <h1>Document management</h1>
+              <p>Register supporting file metadata against an application (saved in browser Local Storage only — no server upload).</p>
+            </div>
+          </div>
+          <article class="panel upload-panel">
+            <form id="documentForm">
+              <label>Application
+                <select id="documentApplication" required></select>
+              </label>
+              <label>Document category
+                <select id="documentCategory">
+                  <option>Identity Proof</option>
+                  <option>Medical Report</option>
+                  <option>Income Statement</option>
+                  <option>Property Valuation</option>
+                  <option>Other Supporting Doc</option>
+                </select>
+              </label>
+              <label class="file-drop">
+                ＋ <b>Choose supporting document</b>
+                <small id="selectedFileName">PDF, JPG, PNG or DOC · metadata only</small>
+                <input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+              </label>
+              <button type="submit" class="btn btn-primary">Register document</button>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Uploaded documents</h3>
+                <p>Document metadata register</p>
+              </div>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Document register">
+              <table>
+                <thead>
+                  <tr>
+                    <th>DOCUMENT</th>
+                    <th>CATEGORY</th>
+                    <th>APPLICATION</th>
+                    <th>FILE TYPE</th>
+                    <th>UPLOAD DATE</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="documentRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 8. Reports -->
+        <section class="page" id="reports">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">INSIGHTS &amp; EXPORTS</div>
+              <h1>Reports</h1>
+              <p>Summarize portfolio performance, underwriting decisions, and export CSV or print reports.</p>
+            </div>
+            <div class="heading-actions">
+              <button type="button" class="btn btn-outline" id="csvBtn">↓ Export CSV</button>
+              <button type="button" class="btn btn-primary" id="printBtn">Print report</button>
+            </div>
+          </div>
+
+          <div class="stat-grid report-stats">
+            <article class="stat-card"><span>Total coverage requested</span><strong id="reportCoverage">₹0</strong><small>Across all applications</small></article>
+            <article class="stat-card"><span>Approval rate</span><strong id="reportApproval">0%</strong><small>Approved / total applications</small></article>
+            <article class="stat-card"><span>Average risk score</span><strong id="reportRisk">0</strong><small>Portfolio average</small></article>
+            <article class="stat-card"><span>Policies issued</span><strong id="reportPolicies">0</strong><small>Approved applications issued</small></article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Decision summary</h3>
+                <p>Current application outcomes across all statuses</p>
+              </div>
+            </div>
+            <div id="reportSummary" class="summary-list"></div>
+          </article>
+        </section>
+
+        <footer>© 2026 UnderwritePro · Internship project demonstration (WD-INS-005) · Sample data only</footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Native Modal: Create / Edit Application -->
+  <dialog id="applicationModal" class="ui-dialog" closedby="any" aria-labelledby="appModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="appModalEyebrow">NEW SUBMISSION</div>
+        <h2 id="appModalTitle">Create application</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="applicationModal" aria-label="Close modal">×</button>
+    </div>
+    <form id="applicationForm" class="form-grid">
+      <input type="hidden" id="editAppId" value="">
+      <label>Applicant name <span aria-hidden="true">*</span>
+        <input id="applicantName" required placeholder="e.g. Priya Sharma" autofocus>
+      </label>
+      <label>Policy type
+        <select id="policyType">
+          <option>Life Insurance</option>
+          <option>Health Insurance</option>
+          <option>Vehicle Insurance</option>
+          <option>Home Insurance</option>
+          <option>Travel Insurance</option>
+        </select>
+      </label>
+      <label>Coverage amount (₹) <span aria-hidden="true">*</span>
+        <input id="coverageAmount" type="number" min="1000" step="1000" required placeholder="500000">
+      </label>
+      <label>Risk score (0–100) <span aria-hidden="true">*</span>
+        <input id="newRiskScore" type="number" min="0" max="100" value="35" required>
+      </label>
+      <label id="statusFieldWrap" class="full-span" hidden>Application status
+        <select id="editAppStatus">
+          <option>Submitted</option>
+          <option>Under Review</option>
+          <option>Pending</option>
+          <option>Approved</option>
+          <option>Declined</option>
+          <option>More Info Required</option>
+        </select>
+      </label>
+      <label class="full-span">Underwriting notes (optional)
+        <input id="applicantNotes" type="text" placeholder="Initial observation or applicant note">
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-outline" type="button" data-close-dialog="applicationModal">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="appModalSubmit">Save application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal: Application Detail, Timeline & Comments -->
+  <dialog id="detailModal" class="ui-dialog ui-dialog-lg" closedby="any" aria-labelledby="detailModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="detailAppNumber">APP-2026-001</div>
+        <h2 id="detailModalTitle">Application details</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="detailModal" aria-label="Close details">×</button>
+    </div>
+
+    <div class="detail-meta" id="detailMeta"></div>
+
+    <div class="detail-split">
+      <section aria-labelledby="timelineHeading">
+        <h3 id="timelineHeading" class="sub-heading">Activity timeline</h3>
+        <ol class="timeline" id="timelineList"></ol>
+      </section>
+
+      <section aria-labelledby="commentsHeading">
+        <h3 id="commentsHeading" class="sub-heading">Underwriter comments</h3>
+        <div class="comment-list" id="commentList"></div>
+        <form id="commentForm" class="comment-form">
+          <label for="commentInput">Add comment</label>
+          <textarea id="commentInput" rows="3" required placeholder="Record verification notes, medical follow-up, or referral reason..."></textarea>
+          <button type="submit" class="btn btn-primary">Post comment</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Delete Confirmation -->
+  <dialog id="confirmDeleteModal" class="ui-dialog ui-dialog-sm" closedby="any" aria-labelledby="deleteModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">CONFIRM REMOVAL</div>
+        <h2 id="deleteModalTitle">Delete application?</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="confirmDeleteModal" aria-label="Close confirmation">×</button>
+    </div>
+    <p class="muted" id="deleteModalDesc">This will remove the application and its linked timeline/comments from this workspace.</p>
+    <form method="dialog" class="confirm-actions">
+      <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Delete application</button>
+    </form>
+  </dialog>
+
+  <!-- Native Modal: Add Guideline -->
+  <dialog id="guidelineModal" class="ui-dialog" closedby="any" aria-labelledby="guidelineModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">POLICY FRAMEWORK</div>
+        <h2 id="guidelineModalTitle">Add underwriting guideline</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="guidelineModal" aria-label="Close modal">×</button>
+    </div>
+    <form id="guidelineForm" class="form-grid">
+      <label>Guideline title <span aria-hidden="true">*</span>
+        <input id="guidelineTitle" required placeholder="e.g. High-sum-assured financial proof" autofocus>
+      </label>
+      <label>Category tag
+        <input id="guidelineCategory" required value="CUSTOM RULE" placeholder="e.g. FINANCIAL">
+      </label>
+      <label class="full-span">Rule description <span aria-hidden="true">*</span>
+        <textarea id="guidelineRule" rows="3" required placeholder="Describe the evaluation rule or escalation criteria..."></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-outline" type="button" data-close-dialog="guidelineModal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Add guideline</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal: Policy Certificate Preview -->
+  <dialog id="policyModal" class="ui-dialog" closedby="any" aria-labelledby="policyModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">DEMO POLICY RECORD</div>
+        <h2 id="policyModalTitle">Policy Certificate</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="policyModal" aria-label="Close policy preview">×</button>
+    </div>
+    <div id="policyPreviewBody" class="policy-certificate"></div>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-outline" data-close-dialog="policyModal">Close</button>
+      <button type="button" class="btn btn-primary" id="printPolicyBtn">Print certificate</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Reset Demo Data -->
+  <dialog id="confirmResetModal" class="ui-dialog ui-dialog-sm" closedby="any" aria-labelledby="resetModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">WORKSPACE RESET</div>
+        <h2 id="resetModalTitle">Restore sample data?</h2>
+      </div>
+      <button type="button" class="close-modal" data-close-dialog="confirmResetModal" aria-label="Close confirmation">×</button>
+    </div>
+    <p class="muted">This restores the 6 default sample applications, guidelines, and clears custom demo changes in browser storage.</p>
+    <form method="dialog" class="confirm-actions">
+      <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-primary">Restore defaults</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
